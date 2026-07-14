@@ -98,7 +98,7 @@ Intelligent-Document-Compliance-Agent/
 ### Prerequisites
 
 - Python **3.13+**
-- Node.js **20+**
+- Node.js **22+**
 - [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) (image parsing)
 
 ```bash
@@ -197,7 +197,7 @@ On every push and pull request, GitHub Actions runs:
 | Job | Checks |
 |-----|--------|
 | **Backend Tests** | Python 3.13 + Tesseract → `pytest` |
-| **Frontend Build** | Node 20 → `tsc` · ESLint · Vite build |
+| **Frontend Build** | Node 22 → `tsc` · ESLint · Vite build |
 
 Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 
