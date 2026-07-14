@@ -1,6 +1,27 @@
 # Intelligent Document Compliance Agent
 
-An AI-powered document compliance pipeline that ingests documents (PDF, DOCX, images), runs them through a multi-step agent for PII redaction, prompt injection detection, and regulatory compliance checking.
+[![CI](https://github.com/guptaom31619-prog/Intelligent-Document-Compliance-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/guptaom31619-prog/Intelligent-Document-Compliance-Agent/actions/workflows/ci.yml)
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-agent-purple.svg)](https://langchain-ai.github.io/langgraph/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> **Demo project** — upload a PDF, DOCX, or image and run it through a LangGraph compliance pipeline: prompt-injection guard → PII redaction → clause/keyword rules. Runs fully offline (no API key required).
+
+---
+
+## What this demo shows
+
+- Multi-step **LangGraph** state machine with a fail-fast guardrail edge
+- Document parsing for **PDF**, **DOCX**, and images (**Tesseract OCR**)
+- Regex-based **prompt injection** detection (15+ adversarial patterns)
+- **PII detection & redaction** (email, phone, SSN, credit card)
+- Declarative **compliance rules** (required clauses + banned keywords)
+- Full-stack UI: **FastAPI** + **React / TypeScript / Vite**
+- GitHub Actions CI on every push (pytest · typecheck · lint · build)
+
+---
 
 ## Architecture
 
@@ -10,7 +31,7 @@ An AI-powered document compliance pipeline that ingests documents (PDF, DOCX, im
                     └─────┬──────┘
                           │
                     ┌─────▼──────┐    ┌──────────┐
-                    │ Guardrails ├───►│   END     │  (if injection detected)
+                    │ Guardrails ├───►│   END     │  (injection → halt)
                     └─────┬──────┘    └──────────┘
                           │ safe
                     ┌─────▼──────┐
@@ -26,70 +47,59 @@ An AI-powered document compliance pipeline that ingests documents (PDF, DOCX, im
                        Response
 ```
 
-The pipeline is built as a **LangGraph state machine** with conditional edges — the guardrail node halts the entire pipeline if prompt injection is detected, preventing adversarial content from reaching downstream nodes or any LLM call.
+The guardrail node short-circuits the graph when injection is detected, so adversarial content never reaches downstream nodes.
 
-## Tech Stack
+---
 
-| Layer    | Technology                          |
-|----------|-------------------------------------|
-| Backend  | Python, FastAPI, LangGraph          |
-| Frontend | React, TypeScript, Vite             |
-| Parsing  | pypdf, python-docx, pytesseract     |
-| LLM      | OpenAI API (planned integration)    |
-| CI/CD    | GitHub Actions                      |
+## Tech stack
 
-## Project Structure
+| Layer | Tech |
+|-------|------|
+| Backend | Python 3.13 · FastAPI · LangGraph · Pydantic |
+| Parsing | pypdf · python-docx · pytesseract |
+| Frontend | React 19 · TypeScript · Vite |
+| CI | GitHub Actions |
+
+---
+
+## Project structure
 
 ```
-├── .github/workflows/ci.yml           # CI — runs tests on every push
-├── .gitignore
-├── Makefile                            # Dev commands (install, dev, test, clean)
+Intelligent-Document-Compliance-Agent/
+├── .github/workflows/ci.yml     # CI — tests + frontend build on every push
+├── Makefile                     # install · dev · test · clean
+├── LICENSE
 ├── README.md
 │
 ├── backend/
-│   ├── .env.example                    # Required env vars (never committed)
-│   ├── requirements.txt                # Production dependencies
-│   ├── requirements-dev.txt            # Adds pytest + reportlab for testing
-│   ├── app.py                          # FastAPI entry point + CORS
-│   ├── agent/
-│   │   ├── graph.py                    # LangGraph pipeline (nodes + edges)
-│   │   ├── nodes.py                    # Pipeline step functions
-│   │   └── state.py                    # DocumentState shared across nodes
-│   ├── compliance/
-│   │   ├── pii_redactor.py             # PII detection & redaction (regex)
-│   │   └── rules_engine.py             # Clause & keyword compliance rules
-│   ├── document_processing/
-│   │   └── parser.py                   # PDF / DOCX / image text extraction
-│   ├── guardrails/
-│   │   └── prompt_injection.py         # Prompt injection detection & sanitization
-│   └── tests/                          # 54 pytest tests
-│       ├── conftest.py                 # Auto-generates test fixtures
-│       ├── test_guardrails.py
-│       ├── test_parser.py
-│       ├── test_pii_redactor.py
-│       ├── test_pipeline.py
-│       └── test_rules_engine.py
+│   ├── app.py                   # FastAPI entrypoint
+│   ├── requirements.txt
+│   ├── requirements-dev.txt
+│   ├── .env.example
+│   ├── agent/                   # LangGraph graph, nodes, state
+│   ├── compliance/              # PII redactor + rules engine
+│   ├── document_processing/     # PDF / DOCX / image parser
+│   ├── guardrails/              # Prompt injection detection
+│   └── tests/                   # Pytest suite (~54 tests)
 │
 └── frontend/
     ├── package.json
-    ├── tsconfig.json
     ├── vite.config.ts
     └── src/
         ├── App.tsx
-        ├── main.tsx
-        ├── index.css
         └── components/
-            ├── DocumentAnalyzer.tsx     # Upload + results UI
-            └── DocumentAnalyzer.module.css
+            └── DocumentAnalyzer.tsx
 ```
 
-## Getting Started
+---
+
+## Quick start
 
 ### Prerequisites
 
-- Python 3.13+
-- Node.js 20+
-- [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) (for image parsing)
+- Python **3.13+**
+- Node.js **20+**
+- [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) (image parsing)
 
 ```bash
 # macOS
@@ -99,40 +109,34 @@ brew install tesseract
 sudo apt install tesseract-ocr
 ```
 
-### Install & Run
+### Install & run
 
 ```bash
-make install   # Install all dependencies (backend + frontend)
-make dev        # Start both servers (backend :8000, frontend :5173)
+git clone https://github.com/guptaom31619-prog/Intelligent-Document-Compliance-Agent.git
+cd Intelligent-Document-Compliance-Agent
+
+make install
+make dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+| Service | URL |
+|---------|-----|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:8000 |
+| Swagger docs | http://localhost:8000/docs |
 
-### Environment Variables
+No API key is required for the current demo. Copy `backend/.env.example` → `backend/.env` only if you add an LLM node later.
 
-```bash
-cp backend/.env.example backend/.env
-# Edit backend/.env with your real values
-```
-
-Required variables (see `.env.example`):
-
-| Variable         | Description          |
-|------------------|----------------------|
-| `OPENAI_API_KEY` | OpenAI API key       |
+---
 
 ## API
 
 ### `POST /analyze-document`
 
-Upload a document for compliance analysis.
-
 ```bash
 curl -X POST http://localhost:8000/analyze-document \
   -F "file=@contract.pdf"
 ```
-
-**Response:**
 
 ```json
 {
@@ -152,9 +156,7 @@ curl -X POST http://localhost:8000/analyze-document \
   },
   "compliance_result": {
     "compliant": false,
-    "violations": [
-      "Missing required clause: 'Termination'"
-    ]
+    "violations": ["Missing required clause: 'Termination'"]
   }
 }
 ```
@@ -163,60 +165,57 @@ curl -X POST http://localhost:8000/analyze-document \
 
 Liveness probe.
 
-## Pipeline Modules
+---
 
-### Document Parser
-Extracts text from PDF (pypdf), DOCX (python-docx), and images (pytesseract OCR). Auto-detects format by file extension.
+## Pipeline modules
 
-### Prompt Injection Guard
-Regex-based detection of 15+ adversarial patterns (jailbreak, role override, instruction hijacking). Two modes: fail-fast (`detect_prompt_injection`) or strip-and-continue (`sanitize_prompt`).
+| Module | Role |
+|--------|------|
+| **Document parser** | Extracts text from PDF, DOCX, and images (OCR) |
+| **Prompt injection guard** | Fail-fast or sanitize adversarial patterns |
+| **PII redactor** | Detects & replaces emails, phones, cards, SSNs |
+| **Rules engine** | Required clauses + banned keywords (declarative) |
 
-### PII Redactor
-Detects and replaces emails, phone numbers, credit card numbers, and SSNs with `[REDACTED_*]` tokens. Reports what was found (type, count, masked preview) before redacting.
-
-### Compliance Rules Engine
-Checks for required legal clauses (Governing Law, Confidentiality, Termination, Dispute Resolution, Limitation of Liability) and banned keywords (password, api_key, access_token, secret). Declarative rule definitions — add new rules without touching engine logic.
+---
 
 ## Testing
 
 ```bash
-make test            # Run backend tests + frontend type check & build
-make test-backend    # Backend only (54 pytest tests)
-make test-frontend   # Frontend only (tsc + vite build)
+make test            # Backend pytest + frontend typecheck & build
+make test-backend    # Pytest only
+make test-frontend   # tsc + vite build
 ```
 
-Test fixtures are auto-generated by `conftest.py` — no manual setup needed.
+Fixtures are auto-generated by `conftest.py` — no manual setup.
 
-## CI/CD
+---
 
-GitHub Actions runs automatically on every push:
+## CI
 
-| Job              | Steps                                          |
-|------------------|------------------------------------------------|
-| Backend Tests    | Python 3.13 + tesseract → `pip install` → `pytest` |
-| Frontend Build   | Node 20 → `npm ci` → `tsc --noEmit` → `vite build` |
+On every push and pull request, GitHub Actions runs:
 
-## Make Commands
+| Job | Checks |
+|-----|--------|
+| **Backend Tests** | Python 3.13 + Tesseract → `pytest` |
+| **Frontend Build** | Node 20 → `tsc` · ESLint · Vite build |
 
-| Command              | Description                                    |
-|----------------------|------------------------------------------------|
-| `make install`       | Install backend + frontend dependencies        |
-| `make dev`           | Start both servers concurrently                |
-| `make test`          | Run all tests (backend + frontend)             |
-| `make test-backend`  | Run pytest suite only                          |
-| `make test-frontend` | Type check + build frontend only               |
-| `make stop`          | Kill processes on :8000 and :5173              |
-| `make clean`         | Remove venv, node_modules, caches              |
-| `make help`          | Show all available commands                    |
+Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 
-## Security
+---
 
-- All `.env` files are gitignored — only `.env.example` is committed
-- PII is redacted before any LLM processing
-- Prompt injection guard runs before any downstream pipeline node
-- No hardcoded secrets, API keys, or credentials in source code
-- `.gitignore` blocks `.env`, `*.pem`, `*.key`, `*.cert`, `credentials.json`, `service-account*.json`
+## Make commands
+
+| Command | Description |
+|---------|-------------|
+| `make install` | Install backend + frontend deps |
+| `make dev` | Start both servers |
+| `make test` | Run all checks |
+| `make stop` | Kill ports 8000 / 5173 |
+| `make clean` | Remove venv, node_modules, caches |
+| `make help` | List commands |
+
+---
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).

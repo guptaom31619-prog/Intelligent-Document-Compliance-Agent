@@ -48,12 +48,14 @@ stop: ## Kill processes on backend and frontend ports
 	-lsof -ti :5173 | xargs kill -9 2>/dev/null || true
 	@echo "Stopped servers on :8000 and :5173"
 
-clean: ## Remove venv, node_modules, uploads, and caches
+clean: ## Remove venv, node_modules, uploads, dist, and caches
 	rm -rf $(BACKEND_DIR)/.venv
 	rm -rf $(FRONTEND_DIR)/node_modules
+	rm -rf $(FRONTEND_DIR)/dist
 	rm -rf $(BACKEND_DIR)/uploads
+	rm -rf $(BACKEND_DIR)/tests/fixtures
 	find $(BACKEND_DIR) -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
-	find $(BACKEND_DIR) -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
 	@echo "Clean complete"
 
 # ─── Help ─────────────────────────────────────────────────────────────────────
